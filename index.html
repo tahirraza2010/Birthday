@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Special Birthday Wish - Create & Share</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 99%, #fad0c4 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: floatUp 8s linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            50% { opacity: 0.8; }
+            100% { transform: translateY(-100px) scale(1); opacity: 0; }
+        }
+
+        .container {
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.15);
+            padding: 50px;
+            max-width: 700px;
+            width: 100%;
+            animation: slideIn 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            position: relative;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: scale(0.8) translateY(-50px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            right: -5px;
+            bottom: -5px;
+            background: linear-gradient(45deg, #e91e63, #ff5722, #e91e63, #ff5722);
+            border-radius: 35px;
+            z-index: -1;
+            animation: borderRotate 3s linear infinite;
+        }
+
+        @keyframes borderRotate {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(360deg); }
+        }
+
+        h1 {
+            text-align: center;
+            color: #e91e63;
+            margin-bottom: 10px;
+            font-size: 3em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.2em;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: 700;
+            font-size: 1.1em;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 15px 20px;
+            border: 3px solid #f0f0f0;
+            border-radius: 15px;
+            font-size: 16px;
+            transition: 0.3s;
+            background: #fafafa;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #e91e63;
+            background: white;
+            box-shadow: 0 5px 20px rgba(233, 30, 99, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(45deg, #e91e63, #ff5722, #e91e63);
+            background-size: 200% 200%;
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            animation: gradient 2s ease infinite;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .btn:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(233, 30, 99, 0.4);
+        }
+
+        .share-section {
+            display: none;
+            margin-top: 40px;
+            padding: 30px;
+            background: linear-gradient(135deg, #f5f5f5, #fff);
+            border-radius: 20px;
+            border: 2px dashed #e91e63;
+        }
+
+        .share-section.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        .share-link {
+            width: 100%;
+            padding: 15px;
+            background: white;
+            border: 2px solid #e91e63;
+            border-radius: 10px;
+            font-size: 14px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .copy-btn {
+            background: linear-gradient(45deg, #4caf50, #2e7d32);
+            font-size: 18px;
+        }
+
+        .wish-view {
+            text-align: center;
+        }
+
+        .cake-anim {
+            font-size: 120px;
+            margin-bottom: 30px;
+            display: inline-block;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-20px) scale(1.1); }
+        }
+
+        .wish-view h2 {
+            color: #e91e63;
+            font-size: 3em;
+            margin-bottom: 30px;
+        }
+
+        .wish-view .message-box {
+            background: linear-gradient(135deg, #fff5f7, #fff0f3);
+            padding: 40px;
+            border-radius: 25px;
+            margin: 30px 0;
+            font-size: 1.4em;
+            line-height: 1.9;
+            color: #333;
+            border: 3px solid #e91e63;
+        }
+
+        .wish-view .from {
+            color: #666;
+            font-size: 1.3em;
+            margin-top: 30px;
+        }
+
+        .gift-gallery {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .gift-item {
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+            transition: 0.3s;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .gift-item:hover {
+            transform: scale(1.05);
+            border-color: #e91e63;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .gift-item span {
+            font-size: 50px;
+            display: block;
+        }
+
+        .gift-item p {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .music-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #e91e63, #ff5722);
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            z-index: 1000;
+            transition: 0.3s;
+        }
+
+        .music-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .create-another-btn {
+            margin-top: 20px;
+            background: linear-gradient(45deg, #2196f3, #21cbf3);
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+            }
+            h1 {
+                font-size: 2em;
+            }
+            .gift-gallery {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+    <div class="bg-animation" id="bgAnimation"></div>
+    <button class="music-btn" onclick="toggleMusic()" id="musicBtn">🎵</button>
+    <div class="container" id="mainContainer"></div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const wishData = urlParams.get('w');
+        let selectedGift = '🎂';
+
+        const bgAnimation = document.getElementById('bgAnimation');
+        const colors = ['#ff9a9e', '#fad0c4', '#a18cd1', '#fbc2eb'];
+        
+        for (let i = 0; i < 15; i++) {
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            bubble.style.left = Math.random() * 100 + '%';
+            bubble.style.width = (30 + Math.random() * 50) + 'px';
+            bubble.style.height = bubble.style.width;
+            bubble.style.background = colors[Math.floor(Math.random() * colors.length)];
+            bubble.style.animationDuration = (5 + Math.random() * 5) + 's';
+            bubble.style.animationDelay = Math.random() * 5 + 's';
+            bgAnimation.appendChild(bubble);
+        }
+
+        let isPlaying = false;
+        const audio = new Audio('https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3');
+        audio.loop = true;
+        
+        function toggleMusic() {
+            const btn = document.getElementById('musicBtn');
+            if (isPlaying) {
+                audio.pause();
+                btn.textContent = '🎵';
+            } else {
+                audio.play();
+                btn.textContent = '⏸️';
+            }
+            isPlaying = !isPlaying;
+        }
+
+        window.addEventListener('load', () => {
+            if (wishData) {
+                fireConfetti();
+            }
+        });
+
+        function fireConfetti() {
+            const duration = 3000;
+            const end = Date.now() + duration;
+            (function frame() {
+                confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#e91e63', '#ff5722', '#ffeb3b', '#4caf50'] });
+                confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#e91e63', '#ff5722', '#ffeb3b', '#4caf50'] });
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+
+        function selectGift(gift) {
+            selectedGift = gift;
+            alert('Gift select hogaya: ' + gift);
+        }
+
+        if (wishData) {
+            try {
+                const data = JSON.parse(decodeURIComponent(atob(wishData)));
+                renderWishView(data);
+            } catch (e) {
+                renderCreateForm();
+            }
+        } else {
+            renderCreateForm();
+        }
+
+        function renderCreateForm() {
+            document.getElementById('mainContainer').innerHTML = `
+                <h1>🎂 Birthday Wish</h1>
+                <p class="subtitle">Apna special wish banaein aur share karein</p>
+                
+                <form id="wishForm">
+                    <div class="form-group">
+                        <label>Wish kiska hai? 👤</label>
+                        <input type="text" id="toName" placeholder="Jane ka naam likhein" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Kon bhej raha hai? 📝</label>
+                        <input type="text" id="fromName" placeholder="Aapka naam" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Birthday ka favorite color 🎨</label>
+                        <select id="themeColor">
+                            <option value="#e91e63">❤️ Romantic Pink</option>
+                            <option value="#2196f3">💙 Cool Blue</option>
+                            <option value="#4caf50">💚 Fresh Green</option>
+                            <option value="#ff9800">🧡 Orange Mix</option>
+                            <option value="#9c27b0">💜 Royal Purple</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Your special message 💌</label>
+                        <textarea id="message" placeholder="Happy Birthday! Write your wish here..." required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Select a Gift! 🎁</label>
+                        <div class="gift-gallery">
+                            <div class="gift-item" onclick="selectGift('🎂')">
+                                <span>🎂</span>
+                                <p>Cake</p>
+                            </div>
+                            <div class="gift-item" onclick="selectGift('🎈')">
+                                <span>🎈</span>
+                                <p>Balloon</p>
+                            </div>
+                            <div class="gift-item" onclick="selectGift('🎁')">
+                                <span>🎁</span>
+                                <p>Gift Box</p>
+                            </div>
+                            <div class="gift-item" onclick="selectGift('🧁')">
+                                <span>🧁</span>
+                                <p>Cupcake</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn">Create Wish 🎉</button>
+                </form>
+                
+                <div class="share-section" id="shareSection">
+                    <p style="text-align:center; margin-bottom:15px;"><strong>🎉 Apna wish share karein!</strong></p>
+                    <input type="text" class="share-link" id="shareLink" readonly>
+                    <button type="button" class="btn copy-btn" onclick="copyLink()">📋 Copy Link</button>
+                </div>
+            `;
+
+            document.getElementById('wishForm').addEventListener('submit', createWish);
+        }
+
+        function createWish(e) {
+            e.preventDefault();
+            
+            const data = {
+                to: document.getElementById('toName').value,
+                from: document.getElementById('fromName').value,
+                message: document.getElementById('message').value,
+                theme: document.getElementById('themeColor').value,
+                cake: selectedGift
+            };
+
+            const encoded = btoa(encodeURIComponent(JSON.stringify(data)));
+            const shareUrl = window.location.origin + window.location.pathname + '?w=' + encoded;
+
+            document.getElementById('shareSection').classList.add('show');
+            document.getElementById('shareLink').value = shareUrl;
+        }
+
+        function renderWishView(data) {
+            const container = document.getElementById('mainContainer');
+            container.innerHTML = `
+                <div class="wish-view">
+                    <div class="cake-anim">${data.cake}</div>
+                    <h2 style="color:${data.theme}">Happy Birthday, ${escapeHtml(data.to)}! 🎉</h2>
+                    <div class="message-box">${escapeHtml(data.message)}</div>
+                    <p class="from">— From: ${escapeHtml(data.from)}</p>
+                    <button class="btn create-another-btn" onclick="createNewWish()">Apna bhi wish banaein 🎈</button>
+                </div>
+            `;
+            
+            if (data.theme) {
+                document.querySelector('.wish-view h2').style.color = data.theme;
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function copyLink() {
+            const linkInput = document.getElementById('shareLink');
+            linkInput.select();
+            document.execCommand('copy');
+            alert('Link copy ho gaya! Ab WhatsApp ya kisi bhi platform par share kar sakte hain.');
+        }
+
+        function createNewWish() {
+            window.location.href = window.location.pathname;
+        }
+    </script>
+</body>
+</html>
